@@ -1,0 +1,127 @@
+// Site theme layer.
+//
+// Imported LAST from assets/main.scss, so equal-specificity selectors here beat
+// the compiled Bootswatch theme on source order alone. Bootstrap 4 emits
+// :root custom properties but never reads them, so recolouring has to be done
+// with real selectors rather than by redefining --primary.
+//
+// To revert the whole aesthetic: delete `@import "theme";` from assets/main.scss.
+
+// ── Palette ──────────────────────────────────────────────────────────────
+// Bootswatch Simplex values. Neutral greys, no warm tint.
+$t-accent:       #D9230F;
+$t-accent-hover: #A91B0C;
+$t-nav-bg:       #373A3C;
+$t-nav-fg:       #FFFFFF;
+$t-bg:           #FFFFFF;   // page background, pure white
+$t-surface:      #F8FFFF;   // card tint
+$t-line:         #E9ECEF;
+$t-ink:          #212529;
+$t-muted:        #6C757D;
+$t-heading:      #212529;
+
+// ── Measure ──────────────────────────────────────────────────────────────
+$t-container: 960px;   // outer column: citation lists, CV tables
+$t-prose:     760px;   // reading measure, ~87 characters per line
+
+// ── Base ─────────────────────────────────────────────────────────────────
+body {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: $t-ink;
+  background-color: $t-bg;
+}
+
+a       { color: $t-accent; }
+a:hover { color: $t-accent-hover; }
+
+h1, h2, h3, h4, h5, h6 { color: $t-heading; }
+
+// ── Navbar ───────────────────────────────────────────────────────────────
+// .bg-dark carries !important in Bootstrap, so this has to match it.
+.navbar.bg-dark { background-color: $t-nav-bg !important; }
+
+.navbar-dark .navbar-brand { color: $t-nav-fg; }
+.navbar-dark .navbar-nav .nav-link { color: rgba(255, 255, 255, .75); }
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus,
+.navbar-dark .navbar-nav .active > .nav-link { color: $t-nav-fg; }
+
+// ── Surfaces ─────────────────────────────────────────────────────────────
+.jumbotron { background-color: $t-surface; }
+
+// ── Buttons ──────────────────────────────────────────────────────────────
+// Only the primary-derived pair is driven by the accent:
+//   ARXIV = .btn-primary, DOI = .btn-outline-primary
+// PDF (.btn-success), BIB (.btn-outline-danger), ABSTRACT (.btn-warning) and
+// GitHub (.btn-outline-info) are deliberately left alone — the button row
+// stays colourful.
+//
+// The gradient reproduces Simplex's own button treatment, but derived from
+// $t-accent so it follows if the accent is ever retuned.
+.btn-primary {
+  background-color: $t-accent;
+  background-image: linear-gradient(lighten($t-accent, 4%), $t-accent 6%, darken($t-accent, 3%));
+  border: 1px solid darken($t-accent, 6%);
+}
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:not(:disabled):not(.disabled):active {
+  background-color: $t-accent-hover;
+  border-color: darken($t-accent, 10%);
+}
+
+.btn-outline-primary {
+  color: $t-accent;
+  border-color: $t-accent;
+}
+.btn-outline-primary:hover,
+.btn-outline-primary:not(:disabled):not(.disabled):active {
+  color: #fff;
+  background-color: $t-accent;
+  border-color: $t-accent;
+}
+
+// ── Measure and alignment ────────────────────────────────────────────────
+// One left edge on every page. Blocks are capped in WIDTH but never centred —
+// centring them creates a second axis, which is what left page titles, card
+// text and the footer landing on three different left edges.
+.container-fluid,
+.container-footer { max-width: $t-container; }
+
+// Match the footer's inner padding to .container-fluid so its first column
+// lines up with the page content instead of sitting 5px to the right.
+.container-footer {
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+// Prose and prose-bearing cards are capped to the reading measure.
+//   #homeid              Home             (_layouts/homelay.html)
+//   .prose               blog posts       (_layouts/postlay.html)
+//   #gridid > .jumbotron Research, Blogs
+#homeid,
+.prose,
+#gridid > .jumbotron { max-width: $t-prose; }
+
+// Publications' citation cards earn the full container width — long author
+// lists and journal titles wrap far less at 960px. CV needs no rule: its
+// tables sit directly in #gridid and are never capped.
+#gridid > .jumbotron:has(.bibliography) { max-width: none; }
+
+// ── Figures ──────────────────────────────────────────────────────────────
+// The Research figures carry a height="200px" attribute, which is what makes
+// them pair up two-to-a-row on wide screens. So height:auto must NOT apply at
+// desktop — it would let them render at natural size and break the pairing.
+//
+// But max-width alone squashes them: it clamps the width while the height
+// attribute still pins the height at 200px. Measured at 375px, five of the six
+// Research figures rendered 275x200 against natural ratios of 1.6-1.9.
+//
+// Clamping only begins below roughly 454px of viewport, so releasing the height
+// at the sm breakpoint fixes the distortion and changes nothing above it.
+img { max-width: 100%; }
+
+@media (max-width: 575.98px) {
+  img { height: auto; }
+}
