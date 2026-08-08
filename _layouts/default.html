@@ -3,7 +3,14 @@
 
   {% include head.html %}
 
-  <body>
+  {%- if page.url == '/' -%}
+    {%- assign page_class = 'page-home' -%}
+  {%- elsif page.layout == 'postlay' -%}
+    {%- assign page_class = 'page-post' -%}
+  {%- else -%}
+    {%- assign page_class = page.url | remove: '/' | remove: '.html' | slugify | prepend: 'page-' -%}
+  {%- endif -%}
+  <body class="{{ page_class }}">
 
     {% include header.html %}
 
